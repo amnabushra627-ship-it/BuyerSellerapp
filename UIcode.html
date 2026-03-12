@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Second Hand Book Marketplace</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #fdf6f0;
+            color: #3e2f1c;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+        
+        .navbar {
+            background: #6b4f3f;
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar button {
+            background: #d9b99b;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 5px;
+            transition: 0.3s;
+        }
+        
+        .navbar button:hover {
+            background: #c69c6d;
+        }
+        
+        button.primary {
+            background: #a9745b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            transition: 0.3s;
+        }
+        
+        button.primary:hover {
+            background: #8b5e3c;
+        }
+        
+        button.secondary {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 5px;
+            transition: 0.3s;
+        }
+        
+        button.secondary:hover {
+            background: #e3d3c0;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            margin-top: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .book-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        
+        h2 {
+            margin-bottom: 15px;
+            color: #4b3426;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <b>Second Hand Book Marketplace</b>
+        <div id="navButtons">
+            <button onclick="setPage('home')">Home</button>
+            <button onclick="setPage('catalog')">Browse</button>
+            <button onclick="setPage('login')">Login</button>
+        </div>
+    </div>
+
+    <div class="container" id="app"></div>
+
+    <script>
+        const state = {
+            page: "home",
+            role: null,
+            user: null,
+            loginType: null,
+            search: "",
+            books: [{
+                id: 1,
+                title: "Clean Code",
+                author: "Robert Martin",
+                price: 22,
+                stock: 5,
+                seller: "seller",
+                category: "Programming",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794"
+            }, {
+                id: 2,
+                title: "Atomic Habits",
+                author: "James Clear",
+                price: 15,
+                stock: 7,
+                seller: "seller",
+                category: "Self-Help",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f"
+            }],
+            orders: [],
+            messages: []
+        };
+
+        function setPage(page) {
+            state.page = page;
+            render();
+        }
+
+        function renderNav() {
+            let nav = document.getElementById("navButtons");
+            if (state.role === "seller") {
+                nav.innerHTML = `<button onclick="setPage('sellerDashboard')">Dashboard</button>
+                       <button onclick="setPage('inventory')">Inventory</button>
+                       <button onclick="setPage('addBook')">Add Book</button>
+                       <button onclick="setPage('orders')">Orders</button>
+                       <button onclick="setPage('contacts')">Contacts</button>
+                       <button onclick="logout()">Logout</button>`;
+            } else if (state.role === "buyer") {
+                nav.innerHTML = `<button onclick="setPage('catalog')">Browse</button>
+                       <button onclick="setPage('myOrders')">My Orders</button>
+                       <button onclick="setPage('contact')">Contact Seller</button>
+                       <button onclick="logout()">Logout</button>`;
+            } else {
+                nav.innerHTML = `<button onclick="setPage('home')">Home</button>
+                       <button onclick="setPage('catalog')">Browse</button>
+                       <button onclick="setPage('login')">Login</button>`;
+            }
+        }
+
+        function loginPage() {
+            if (!state.loginType) {
+                return `<h2>Login</h2>
+        <button class="primary" onclick="state.loginType='seller'; render()">Login as Seller</button>
+        <button class="primary" onclick="state.loginType='buyer'; render()">Login as Buyer</button>`;
+            } else {
+                let type = state.loginType;
+                let note = type === "seller" ? "Username: seller | Password: admin123" : "Username: buyer | Password: buyer123";
+                return `<h2>Login as ${type.charAt(0).toUpperCase()+type.slice(1)}</h2>
+                <p>${note}</p>
+                <input id="username" placeholder="Username">
+                <input id="password" type="password" placeholder="Password">
+                <button class="primary" onclick="doLogin('${type}')">Login</button>
+                <button class="secondary" onclick="state.loginType=null; render()">Back</button>`;
+            }
+        }
+
+        function doLogin(type) {
+            const u = document.getElementById("username").value.trim();
+            const p = document.getElementById("password").value.trim();
+            if (type === "seller" && u === "seller" && p === "admin123") {
+                state.role = "seller";
+                state.user = u;
+                state.page = "sellerDashboard";
+                render();
+            } else if (type === "buyer" && u === "buyer" && p === "buyer123") {
+                state.role = "buyer";
+                state.user = u;
+                state.page = "catalog";
+                render();
+            } else {
+                alert("Wrong credentials!");
+            }
+        }
+
+        function logout() {
+            state.role = null;
+            state.user = null;
+            state.loginType = null;
+            state.page = "home";
+            render();
+        }
+
+        function renderHome() {
+            return `<h2>Welcome to Second Hand Marketplace</h2>
+            <p>Buy and sell used books easily.</p>
+            <button class="primary" onclick="setPage('login')">Login to Start</button>`;
+        }
+
+        function renderCatalog() {
+            const books = state.books.filter(b => b.title.toLowerCase().includes(state.search.toLowerCase() || ""));
+            const html = books.map(b => `<div class="card">
+        <img src="${b.image}" class="book-img">
+        <h3>${b.title}</h3>
+        <p>${b.author}</p>
+        <p>Category: ${b.category}</p>
+        <p><b>$${b.price}</b></p>
+        <p>Stock: ${b.stock}</p>
+        ${state.role==="buyer"?<button class="primary" onclick="placeOrder(${b.id})">Order</button>:""}
+    </div>`).join("");
+    return `<h2>Browse Books</h2>
+            <input placeholder="Search books..." oninput="searchBooks(this.value)">
+            <div class="grid books">${html}</div>`;
+}
+
+function renderSellerDashboard(){
+    return `<h2>Seller Dashboard</h2>
+            <p>Use navigation above to manage books, orders, and messages.</p>`;
+}
+
+function renderInventory(){
+    const html=state.books.filter(b=>b.seller==="seller").map(b=>`<div class="card">
+        <h3>${b.title}</h3><p>${b.category}</p><p>Stock: ${b.stock}</p>
+    </div>`).join("");
+    return <h2>My Inventory</h2>${html};
+}
+
+function renderAddBook(){
+    return `<h2>Add New Book</h2>
+            <form onsubmit="addBook(event)">
+                <input id="title" placeholder="Book Title" required>
+                <input id="author" placeholder="Author" required>
+                <input id="category" placeholder="Category" required>
+                <input id="price" type="number" placeholder="Price" required>
+                <input id="stock" type="number" placeholder="Stock" required>
+                <input id="image" placeholder="Image URL" required>
+                <button class="primary">Add Book</button>
+            </form>`;
+}
+
+function addBook(e){
+    e.preventDefault();
+    state.books.push({
+        id:Date.now(),
+        title:document.getElementById("title").value,
+        author:document.getElementById("author").value,
+        category:document.getElementById("category").value,
+        price:Number(document.getElementById("price").value),
+        stock:Number(document.getElementById("stock").value),
+        seller:"seller",
+        image:document.getElementById("image").value
+    });
+    alert("Book added!");
+    state.page="inventory"; render();
+}
+
+function renderOrders(){
+    return `<h2>Orders</h2>
+        ${state.orders.filter(o=>o.seller==="seller").map(o=><div class="card">${o.title} bought by ${o.buyer}</div>).join("")}`;
+}
+
+function renderContacts(){
+    return `<h2>Buyer Messages</h2>
+        ${state.messages.map(m=><div class="card">${m.name}: ${m.message}</div>).join("")}`;
+}
+
+function renderContact(){
+    return `<h2>Contact Seller</h2>
+            <input id="msgName" placeholder="Your Name">
+            <textarea id="msgText" placeholder="Your Message"></textarea>
+            <button class="primary" onclick="sendMessage()">Send</button>`;
+}
+
+function sendMessage(){
+    const name=document.getElementById("msgName").value.trim();
+    const message=document.getElementById("msgText").value.trim();
+    if(name && message){ state.messages.push({name,message}); alert("Message sent!"); render();}
+    else alert("Enter name and message");
+}
+
+function renderMyOrders(){
+    const html=state.orders.filter(o=>o.buyer==="buyer").map(o=><div class="card">${o.title} from ${o.seller}</div>).join("");
+    return <h2>My Orders</h2>${html};
+}
+
+function placeOrder(id){
+    const book=state.books.find(b=>b.id===id);
+    if(book.stock<=0){ alert("Out of stock"); return; }
+    book.stock--; state.orders.push({id:Date.now(), title:book.title, seller:book.seller, buyer:"buyer"}); alert("Order placed!"); render();
+}
+
+function searchBooks(val){ state.search=val.toLowerCase(); render(); }
+
+function render(){
+    renderNav();
+    switch(state.page){
+        case "home": app.innerHTML=renderHome(); break;
+        case "login": app.innerHTML=loginPage(); break;
+        case "catalog": app.innerHTML=renderCatalog(); break;
+        case "sellerDashboard": app.innerHTML=renderSellerDashboard(); break;
+        case "inventory": app.innerHTML=renderInventory(); break;
+        case "addBook": app.innerHTML=renderAddBook(); break;
+        case "orders": app.innerHTML=renderOrders(); break;
+        case "contacts": app.innerHTML=renderContacts(); break;
+        case "contact": app.innerHTML=renderContact(); break;
+        case "myOrders": app.innerHTML=renderMyOrders(); break;
+        default: app.innerHTML=renderHome();
+    }
+}
+
+render();
+    </script>
+</body>
+
+</html>
